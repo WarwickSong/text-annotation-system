@@ -6,6 +6,7 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 
 from core.task_manager import TaskManager
 from models.task import TASK_STATUS_RUNNING
@@ -40,13 +41,13 @@ async def create_task(body: dict):
     scheme_id = body.get("scheme_id")
     file_name = body.get("file_name", "unknown.xlsx")
     model = body.get("model", "")
-    batch_size = body.get("batch_size", 20)
-    max_concurrency = body.get("max_concurrency", 10)
+    batch_size = body.get("batch_size", 200)
+    max_concurrency = body.get("max_concurrency", 200)
     try:
         max_concurrency = int(max_concurrency)
         max_concurrency = max(1, min(max_concurrency, 1000))
     except (ValueError, TypeError):
-        max_concurrency = 10
+        max_concurrency = 200
     if not all([file_id, column, scheme_id]):
         raise HTTPException(status_code=400, detail="file_id, column, scheme_id are required")
     try:
@@ -78,6 +79,16 @@ async def delete_task(task_id: str):
     if not ok:
         raise HTTPException(status_code=400, detail="Task not found or still running")
     return {"ok": True}
+
+
+class BatchDeleteRequest(BaseModel):
+    task_ids: list[str]
+
+
+@router.post("/batch-delete")
+async def batch_delete_tasks(body: BatchDeleteRequest):
+    count = task_manager.delete_tasks_batch(body.task_ids)
+    return {"ok": True, "deleted": count}
 
 
 @router.get("/{task_id}/results")

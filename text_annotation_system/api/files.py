@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, UploadFile, File
+from pydantic import BaseModel
 
 from core.file_handler import FileHandler
 
@@ -26,6 +27,38 @@ async def upload_file(file: UploadFile = File(...)):
         "columns": columns,
         "preview": preview,
     }
+
+
+@router.get("/history")
+async def list_uploaded_files():
+    """列出所有已上传的历史文件"""
+    files = file_handler.list_uploads()
+    return files
+
+
+class DeleteFilesRequest(BaseModel):
+    file_ids: list[str]
+
+
+@router.post("/clear")
+async def clear_files(body: DeleteFilesRequest):
+    """清除指定的历史上传文件"""
+    deleted = file_handler.delete_uploads(body.file_ids)
+    return {"ok": True, "deleted": deleted}
+
+
+@router.get("/outputs")
+async def list_output_files():
+    """列出所有标注结果输出文件"""
+    files = file_handler.list_outputs()
+    return files
+
+
+@router.post("/outputs/clear")
+async def clear_output_files(body: DeleteFilesRequest):
+    """清除指定的输出文件"""
+    deleted = file_handler.delete_outputs(body.file_ids)
+    return {"ok": True, "deleted": deleted}
 
 
 @router.get("/{file_id}/preview")

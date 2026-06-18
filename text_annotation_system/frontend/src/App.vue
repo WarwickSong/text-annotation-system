@@ -3,7 +3,7 @@
     <el-header class="app-header">
       <div class="app-logo" @click="$router.push('/')">
         <el-icon :size="22" style="color: var(--app-primary)"><Document /></el-icon>
-        <span class="app-logo-text">文本批量标注系统</span>
+        <span class="app-logo-text">文本语义洞察系统</span>
       </div>
       <el-menu
         :default-active="$route.path"
@@ -23,6 +23,10 @@
         <el-menu-item index="/tasks">
           <el-icon><Monitor /></el-icon>
           <span>任务监控</span>
+        </el-menu-item>
+        <el-menu-item index="/files">
+          <el-icon><FolderOpened /></el-icon>
+          <span>文件管理</span>
         </el-menu-item>
         <el-menu-item index="/config">
           <el-icon><Setting /></el-icon>
@@ -51,7 +55,7 @@
 </template>
 
 <script setup>
-import { Document, Files, EditPen, Monitor, Setting, SwitchButton } from '@element-plus/icons-vue'
+import { Document, Files, EditPen, Monitor, FolderOpened, Setting, SwitchButton } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import api from './api'
 

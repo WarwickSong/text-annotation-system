@@ -36,3 +36,12 @@ text_annotation_system/data/tasks/
 # Temporary files
 *.tmp
 *.bak
+
+# Docker 镜像导出文件
+*.tar
+
+# 离线部署包
+offline-bundles/
+
+# 环境配置
+.env

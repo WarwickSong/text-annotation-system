@@ -90,3 +90,54 @@ class FileHandler:
             if path.exists():
                 return path
         return None
+
+    def list_uploads(self) -> list[dict]:
+        """列出所有已上传的历史文件"""
+        result = []
+        for fp in sorted(self._uploads.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+            if fp.is_file():
+                result.append({
+                    "file_id": fp.name,
+                    "file_name": fp.name,
+                    "size": fp.stat().st_size,
+                    "upload_time": fp.stat().st_mtime,
+                })
+        return result
+
+    def delete_uploads(self, file_ids: list[str]) -> int:
+        """删除指定的上传文件，返回成功删除的数量"""
+        count = 0
+        for file_id in file_ids:
+            # 清除内存缓存
+            self._dataframes.pop(file_id, None)
+            # 删除磁盘文件
+            path = self._uploads / file_id
+            if path.exists():
+                path.unlink()
+                count += 1
+        return count
+
+    def list_outputs(self) -> list[dict]:
+        """列出所有标注结果输出文件"""
+        result = []
+        for fp in sorted(self._outputs.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+            if fp.is_file():
+                result.append({
+                    "file_id": fp.stem,
+                    "file_name": fp.name,
+                    "size": fp.stat().st_size,
+                    "output_time": fp.stat().st_mtime,
+                })
+        return result
+
+    def delete_outputs(self, file_ids: list[str]) -> int:
+        """删除指定的输出文件，返回成功删除的数量"""
+        count = 0
+        for file_id in file_ids:
+            self._dataframes.pop(file_id, None)
+            for ext in (".csv", ".xlsx", ".xls"):
+                path = self._outputs / f"{file_id}{ext}"
+                if path.exists():
+                    path.unlink()
+                    count += 1
+        return count

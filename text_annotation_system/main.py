@@ -49,6 +49,11 @@ STATIC_DIR = BASE_DIR / "static"
 if _is_frozen():
     if str(BASE_DIR) not in sys.path:
         sys.path.insert(0, str(BASE_DIR))
+else:
+    # 开发环境：把 async_batch_inference 本地包加入搜索路径
+    _parent = APP_DIR.parent
+    if str(_parent) not in sys.path:
+        sys.path.insert(0, str(_parent))
 
 import uvicorn
 from fastapi import FastAPI
@@ -61,6 +66,7 @@ from core.scheme_manager import SchemeManager
 from core.task_manager import TaskManager
 
 APP_PORT = int(os.environ.get("TAS_PORT", "8765"))
+APP_HOST = os.environ.get("TAS_HOST", "127.0.0.1")
 
 
 def ensure_dirs():
@@ -127,7 +133,7 @@ def main():
     os.chdir(APP_DIR)
     config = uvicorn.Config(
         create_app(),
-        host="127.0.0.1",
+        host=APP_HOST,
         port=APP_PORT,
         log_level="warning" if _is_frozen() else "info",
         log_config=None if _is_frozen() else uvicorn.config.LOGGING_CONFIG,

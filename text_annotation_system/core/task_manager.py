@@ -16,7 +16,7 @@ from models.scheme import AnnotationScheme
 from models.task import Task, TASK_STATUS_RUNNING, TASK_STATUS_COMPLETED, TASK_STATUS_TERMINATED
 
 
-BATCH_SIZE = 20
+BATCH_SIZE = 200
 
 
 class TaskManager:
@@ -85,7 +85,7 @@ class TaskManager:
         original_file_name: str,
         model: str = "",
         batch_size: int = BATCH_SIZE,
-        max_concurrency: int = 10,
+        max_concurrency: int = 200,
     ) -> Task:
         scheme = self._scheme_manager.get(scheme_id)
         if scheme is None:
@@ -235,6 +235,14 @@ class TaskManager:
         if path.exists():
             path.unlink()
         return True
+
+    def delete_tasks_batch(self, task_ids: list[str]) -> int:
+        """批量删除非运行中的任务记录，返回成功删除的数量"""
+        count = 0
+        for task_id in task_ids:
+            if self.delete_task(task_id):
+                count += 1
+        return count
 
     def _notify_progress(self, task: Task):
         for cb in list(self._on_progress):
