@@ -138,6 +138,18 @@ class TaskManager:
         class_names = [cls.name for cls in scheme.classes]
         all_answers: list[dict[str, str]] = []
 
+        # 任务开始前探测网关是否支持 JSON 模式（response_format）
+        # 支持则后续批量推理强制 JSON 输出，不支持则回退到不带该参数
+        batch_kwargs: dict = {}
+        try:
+            await engine.ask(
+                [{"role": "user", "content": "请只回复一个空的 json 对象：{}"}],
+                response_format={"type": "json_object"},
+            )
+            batch_kwargs["response_format"] = {"type": "json_object"}
+        except Exception:
+            batch_kwargs = {}
+
         try:
             for i in range(0, len(prompts), batch_size):
                 if task.id in self._cancelled:
@@ -146,7 +158,7 @@ class TaskManager:
 
                 batch = prompts[i : i + batch_size]
                 try:
-                    results = await engine.batch(batch)
+                    results = await engine.batch(batch, **batch_kwargs)
                     for r in results:
                         raw = r.get("answer", "")
                         processed = process_answer(raw, scheme)
