@@ -4,6 +4,8 @@ import json
 import re
 from typing import Optional
 
+import json_repair
+
 from models.scheme import AnnotationScheme
 
 
@@ -30,6 +32,14 @@ def _extract_json(text: str) -> Optional[dict]:
             return json.loads(text[first : last + 1])
         except json.JSONDecodeError:
             pass
+    # 最后兜底：用 json_repair 修复截断/缺括号/多余逗号/夹带说明文字等损坏输出。
+    # 前面已尝试过标准 json.loads，这里跳过其重复校验，直接进入修复解析器。
+    try:
+        repaired = json_repair.loads(text, skip_json_loads=True)
+        if isinstance(repaired, dict):
+            return repaired
+    except Exception:
+        pass
     return None
 
 
