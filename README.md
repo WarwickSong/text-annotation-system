@@ -160,3 +160,7 @@ bash install.sh
 - **推理**：OpenAI Python SDK（异步）、自研 `async_batch_inference` 批量引擎
 - **前端**：Vue 3、Element Plus、Vite
 - **部署**：Docker、Docker Compose
+
+## 许可证
+
+本项目采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。第三方材料遵循各自的许可条款。
